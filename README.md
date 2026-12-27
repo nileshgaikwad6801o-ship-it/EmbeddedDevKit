@@ -32,11 +32,11 @@ Analyze and visualize sensor readings directly in your browser.
 ## Roadmap
 
 - [x] Sensor Data Analyzer
-- [ ] ESP32 Pinout Explorer
-- [ ] Resistor Color Code Calculator
-- [ ] Arduino Code Examples
-- [ ] I2C Scanner
-- [ ] Automated Testing
+- [x] ESP32 Pinout Explorer
+- [x] Resistor Color Code Calculator
+- [x] Arduino Code Examples
+- [x] I2C Scanner
+- [x] Automated Testing
 
 ## Contributing
 
@@ -51,3 +51,11 @@ Nilesh Gaikwad
 ## License
 
 Released under the MIT License.
+
+## v0.1.0 release candidate
+
+- [Classic ESP32 GPIO Explorer](ESP32.html)
+- [Resistor calculator](Resistor.html)
+- [Arduino sketches](examples/)
+- Run logic tests with `node --test tests/core.test.cjs`.
+- Sketches require hardware validation; check your board before wiring.
