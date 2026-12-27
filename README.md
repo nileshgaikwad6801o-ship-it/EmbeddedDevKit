@@ -32,11 +32,11 @@ Analyze and visualize sensor readings directly in your browser.
 ## Roadmap
 
 - [x] Sensor Data Analyzer
-- [ ] ESP32 Pinout Explorer
-- [ ] Resistor Color Code Calculator
-- [ ] Arduino Code Examples
-- [ ] I2C Scanner
-- [ ] Automated Testing
+- [x] ESP32 Pinout Explorer
+- [x] Resistor Color Code Calculator
+- [x] Arduino Code Examples
+- [x] I2C Scanner
+- [x] Automated Testing
 
 ## Contributing
 
