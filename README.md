@@ -51,3 +51,11 @@ Nilesh Gaikwad
 ## License
 
 Released under the MIT License.
+
+## v0.1.0 release candidate
+
+- [Classic ESP32 GPIO Explorer](ESP32.html)
+- [Resistor calculator](Resistor.html)
+- [Arduino sketches](examples/)
+- Run logic tests with `node --test tests/core.test.cjs`.
+- Sketches require hardware validation; check your board before wiring.
