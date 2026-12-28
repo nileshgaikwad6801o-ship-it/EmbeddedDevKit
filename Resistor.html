@@ -1,1 +1,135 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resistor calculator</title><style>body{font:18px system-ui;max-width:700px;margin:32px auto;padding:16px;color:#172b42}label{display:block;margin:12px 0}select{font:inherit;padding:8px}output{display:block;background:#eef5ff;padding:20px;border-radius:12px}</style><a href="index.html">Toolkit home</a><h1>Resistor color calculator</h1><label>Band count <select id="count"><option>4</option><option>5</option></select></label><div id="bands"></div><output id="result" aria-live="polite"></output><p>Read from the significant-digit end. This calculator supports common tolerance bands, not temperature coefficient bands. Confirm uncertain markings with a meter.</p><script src="core.js"></script><script>const count=document.querySelector('#count'),bands=document.querySelector('#bands'),result=document.querySelector('#result');function calc(){const v=EDK.resistor([...bands.querySelectorAll('select')].map(s=>s.value));result.textContent=Number(v.ohms.toPrecision(8))+' Ω ±'+v.tolerance+'% | range '+Number(v.min.toPrecision(8))+'–'+Number(v.max.toPrecision(8))+' Ω';}function draw(){bands.replaceChildren();const n=Number(count.value);for(let i=0;i<n;i++){const l=document.createElement('label'),s=document.createElement('select');l.textContent=i===n-1?'Tolerance ':i===n-2?'Multiplier ':'Digit '+(i+1)+' ';const choices=i===n-1?Object.keys(EDK.tolerances):i===n-2?Object.keys(EDK.multipliers):EDK.digits.slice(i===0?1:0);for(const c of choices)s.add(new Option(c,c));s.onchange=calc;l.append(s);bands.append(l);}calc();}count.onchange=draw;draw();</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resistor Calculator · EmbeddedDevKit</title>
+  <meta name="description" content="Choose four or five bands, then match the colors from the significant-digit end. The preview and resistance update as you go.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="ui.js"></script>
+</head>
+<body data-page="Resistor">
+<header class="site"></header>
+<main class="wrap tool">
+  <div class="lead">
+    <a class="back" href="index.html#tools">← All tools</a>
+    <h1>Resistor Calculator</h1>
+    <p>Choose four or five bands, then match the colors from the significant-digit end. The preview and resistance update as you go.</p>
+  </div>
+
+  <div class="split resistor">
+    <section class="panel">
+      <div class="row">
+        <label for="count">Band count</label>
+        <select id="count"><option value="4">4 bands</option><option value="5">5 bands</option></select>
+      </div>
+      <div id="bands"></div>
+      <div class="presets">
+        <div class="label">Try a common value</div>
+        <div class="chips"><button>220 Ω</button><button>330 Ω</button><button>1 kΩ</button><button>4.7 kΩ</button><button>10 kΩ</button></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Resistance</h2>
+      <div class="preview">
+        <svg viewBox="0 0 360 118" role="img" aria-label="Resistor preview">
+          <defs>
+            <linearGradient id="shade" x2="0" y2="1">
+              <stop stop-color="#291500" stop-opacity=".55"/><stop offset=".28" stop-color="white" stop-opacity=".25"/>
+              <stop offset=".5" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#391c01" stop-opacity=".5"/>
+            </linearGradient>
+            <clipPath id="outline"><path d="M70 41Q70 15 90 15H117Q126 15 142 24H218Q234 15 243 15H270Q290 15 290 41V77Q290 103 270 103H243Q234 103 218 94H142Q126 103 117 103H90Q70 103 70 77Z"/></clipPath>
+          </defs>
+          <path d="M5 59H355" stroke="#8898a4" stroke-width="9"/><path d="M5 57H355" stroke="#dce4e4" stroke-width="3"/>
+          <g clip-path="url(#outline)" stroke="none">
+            <rect x="70" y="15" width="220" height="88" fill="#e8cca1"/>
+            <g id="stripes"></g>
+            <rect x="70" y="15" width="220" height="88" fill="url(#shade)"/>
+          </g>
+        </svg>
+      </div>
+      <div id="value" class="measure"></div>
+      <output id="result" aria-live="polite"></output>
+    </section>
+  </div>
+  <p class="tip"><strong>Reading tip</strong> &nbsp; The tolerance band is usually spaced farther from the other bands. This tool supports common tolerance bands, excluding temperature coefficients. Check uncertain values with a meter.</p>
+</main>
+<footer class="site-footer"></footer>
+<script src="core.js"></script>
+<script>
+  const get = id => document.getElementById(id);
+  const colors = {
+    black:'#14171e', brown:'#793e23', red:'#e12021', orange:'#ff7518', yellow:'#ffe336',
+    green:'#15974a', blue:'#1258ce', violet:'#9231b4', gray:'#81878d', white:'#fff',
+    gold:'#d19e21', silver:'#c8cdd4'
+  };
+  const clean = x => Number(x.toPrecision(10));
+  function calculate() {
+    const bands = [...document.querySelectorAll('#bands select')].map(select => select.value);
+    const {ohms, tolerance, min, max} = EDK.resistor(bands);
+    const positions = bands.length === 4 ? [98,148,193,248] : [94,130,164,198,248];
+    get('stripes').replaceChildren();
+    bands.forEach((color, i) => {
+      const stripe = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      for (const [key,v] of Object.entries({x:positions[i],width:18,height:118,fill:colors[color]}))
+        stripe.setAttribute(key,v);
+      get('stripes').append(stripe);
+      document.querySelectorAll('.swatch')[i].style.backgroundColor = colors[color];
+    });
+    document.querySelector('.preview svg').setAttribute('aria-label','Resistor bands from left to right, ' + bands.join(', '));
+    const unit = ohms >= 1e9 ? 3 : ohms >= 1e6 ? 2 : ohms >= 1e3 ? 1 : 0;
+    get('value').textContent = clean(ohms / 1000 ** unit) + ' ' + ['Ω','kΩ','MΩ','GΩ'][unit];
+    get('result').textContent = clean(ohms) + ' Ω ±' + tolerance + '% | range ' + clean(min) + '–' + clean(max) + ' Ω';
+  }
+  function draw() {
+    const panel = get('bands');
+    const count = Number(get('count').value);
+    const previous = [...panel.querySelectorAll('select')].map(s => s.value);
+    const values = previous.length ? [...previous.slice(0,-2), 'black'].slice(0,count-2).concat(previous.slice(-2))
+      : ['orange','orange','brown','gold'];
+    // Keep the nominal resistance when the equivalent band code exists.
+    if (previous.length) {
+      const scale = Object.keys(EDK.multipliers);
+      const old = EDK.multipliers[previous.at(-2)];
+      const target = count === 5 ? old / 10 : old * 10;
+      const equivalent = scale.find(c => EDK.multipliers[c] === target);
+      if (equivalent && (count === 5 || previous[2] === 'black')) values[count-2] = equivalent;
+    }
+    panel.replaceChildren();
+    for (let i=0; i<count; i++) {
+      const label = document.createElement('label');
+      const select = document.createElement('select');
+      const tolerance = i === count-1, multiple = i === count-2;
+      label.textContent = tolerance ? 'Tolerance' : multiple ? 'Multiplier' : 'Digit ' + (i+1);
+      const choices = tolerance ? Object.keys(EDK.tolerances) : multiple ? Object.keys(EDK.multipliers) : EDK.digits.slice(i===0 ? 1 : 0);
+      for (const c of choices) {
+        const suffix = tolerance ? '±' + EDK.tolerances[c] + '%' : multiple ? '×' + EDK.multipliers[c] : EDK.digits.indexOf(c);
+        select.add(new Option(c[0].toUpperCase()+c.slice(1) + ' · ' + suffix,c));
+      }
+      select.value = values[i];
+      select.onchange = calculate;
+      const box = document.createElement('span');
+      box.className = 'choice';
+      box.innerHTML = '<span aria-hidden="true" class="swatch"></span>';
+      box.append(select);
+      label.append(box);
+      panel.append(label);
+    }
+    calculate();
+  }
+  const presets = [[2,2,1],[3,3,1],[1,0,2],[4,7,2],[1,0,3]];
+  document.querySelectorAll('.presets button').forEach((button,i) => {
+    button.onclick = () => {
+      const [a,b,m] = presets[i];
+      const digits = get('count').value === '4' ? [a,b,m] : [a,b,0,m-1];
+      const selects = document.querySelectorAll('#bands select');
+      digits.forEach((v,k) => { selects[k].value = EDK.digits[v]; });
+      calculate();
+    };
+  });
+  get('count').onchange = draw;
+  draw();
+</script>
+</body>
+</html>

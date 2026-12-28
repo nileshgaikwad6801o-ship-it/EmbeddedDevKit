@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arduino Examples · EmbeddedDevKit</title>
+  <meta name="description" content="Choose a sketch, copy it into the Arduino IDE and select your classic ESP32 board and serial port. Check your wiring against your board documentation before uploading.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="ui.js"></script>
+</head>
+<body data-page="Examples">
+<header class="site"></header>
+<main class="wrap tool">
+  <div class="lead">
+    <a class="back" href="index.html#tools">← All tools</a>
+    <h1>Arduino Examples</h1>
+    <p>Choose a sketch, copy it into the Arduino IDE and select your classic ESP32 board and serial port. Check your wiring against your board documentation before uploading.</p>
+  </div>
+
+  <div class="chips" id="sketches" role="group" aria-label="Choose a sketch">
+    <button data-name="Blink">Blink</button>
+    <button data-name="AnalogRead">Analog Read</button>
+    <button data-name="I2CScanner">I²C Scanner</button>
+  </div>
+  <section class="panel sketch" aria-labelledby="sketch-title">
+    <h2 id="sketch-title"></h2>
+    <p id="description"></p>
+    <div class="snippet">
+      <div class="row"><code id="filename"></code><button type="button" id="copy" class="secondary">Copy code</button></div>
+      <pre><code id="code"></code></pre>
+    </div>
+    <div class="copy-note" role="status" id="notice"></div>
+    <div class="sketch-links">
+      <a id="source">View sketch on GitHub ↗</a>
+      <a id="download" download>Download .ino ↓</a>
+      <a href="https://github.com/nileshgaikwad6801o-ship-it/EmbeddedDevKit/tree/main/examples">All examples ↗</a>
+    </div>
+  </section>
+  <p class="tip"><strong>Hardware check</strong> &nbsp; These examples are compiled for the generic ESP32 target in CI. Physical board operation has not been verified. Check pin availability and voltage limits first.</p>
+  <template id="Blink">// Classic ESP32: external LED with 330 ohm resistor from GPIO23 to GND.
+void setup() {
+  pinMode(23, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(23, HIGH);
+  delay(500);
+  digitalWrite(23, LOW);
+  delay(500);
+}</template>
+  <template id="AnalogRead">// Classic ESP32: GPIO34 input only. Use a common ground and a 0–0.9 V test signal; never exceed the pin voltage rating. ADC range depends on attenuation.
+void setup() {
+  Serial.begin(115200);
+  analogSetPinAttenuation(34, ADC_0db);
+}
+
+void loop() {
+  Serial.println(analogRead(34));
+  delay(100);
+}</template>
+  <template id="I2CScanner">#include &lt;Wire.h&gt;
+// Classic ESP32; 3.3 V compatible bus and pull-ups.
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);
+}
+
+void loop() {
+  for (int a = 8; a &lt; 120; a++) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) {
+      Serial.print("Found 0x");
+      Serial.println(a, HEX);
+    }
+  }
+  delay(5000);
+}</template>
+</main>
+<footer class="site-footer"></footer>
+<script>
+  const get = id => document.getElementById(id);
+  const descriptions = {
+    Blink: 'Blink an external LED on GPIO23 every second. Use a 330 Ω series resistor and connect the LED cathode to ground.',
+    AnalogRead: 'Read GPIO34 every 100 ms. Set the Serial Monitor to 115200 baud and paste the raw readings into Sensor Check.',
+    I2CScanner: 'Scan addresses 0x08 through 0x77 on SDA 21 and SCL 22. Use 3.3 V pull-ups and open the Serial Monitor at 115200 baud.'
+  };
+  const buttons = [...document.querySelectorAll('#sketches button')];
+  function render() {
+    const hash = location.hash.slice(1);
+    const chosen = buttons.find(b => b.dataset.name === hash) || buttons[0];
+    const key = chosen.dataset.name;
+    const filename = key + '.ino';
+    for (const b of buttons) b.setAttribute('aria-pressed', b === chosen);
+    get('sketch-title').textContent = chosen.textContent;
+    get('description').textContent = descriptions[key];
+    get('filename').textContent = filename;
+    get('notice').textContent = '';
+    get('source').href = 'https://github.com/nileshgaikwad6801o-ship-it/EmbeddedDevKit/blob/main/examples/' + key + '/' + filename;
+    get('download').href = 'examples/' + key + '/' + filename;
+    get('download').download = filename;
+    const source = get(key).content.textContent;
+    // Keep text nodes intact for selecting and copying the complete sketch.
+    get('code').replaceChildren();
+    for (const piece of source.split(/(\/\/[^\n]*|\b(?:void|int|for|if|HIGH|LOW|OUTPUT|[0-9]+)\b)/g)) {
+      const token = document.createElement('span');
+      token.className = piece.startsWith('//') ? 'comment' : /^\d+$/.test(piece) ? 'num' : /^\w+$/.test(piece) ? 'kw' : '';
+      token.textContent = piece;
+      get('code').append(token);
+    }
+  }
+  for (const b of buttons) b.onclick = () => { location.hash = b.dataset.name; render(); };
+  window.onhashchange = render;
+  get('copy').onclick = async () => {
+    const code = get('code');
+    const source = code.textContent;
+    try {
+      await navigator.clipboard.writeText(source);
+      if (source === code.textContent) get('notice').textContent = 'Sketch copied.';
+    } catch {
+      if (source !== code.textContent) return;
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      get('notice').textContent = 'Code selected. Use your device’s Copy command.';
+    }
+  };
+  render();
+</script>
+</body>
+</html>

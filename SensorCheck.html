@@ -4,66 +4,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Sensor Check · EmbeddedDevKit</title>
+
+<!-- The analyzer remains functional if opened as a standalone HTML file. -->
 <style>
-* {box-sizing:border-box}
-:root {--ink:#142e37;--muted:#4c6570;--teal:#006959;--line:#cad9dc;--paper:#f3f7f7}
-body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-main {max-width:1140px;margin:auto;padding:0 4vw 36px}
-header, .group, footer, .brand, .legend {display:flex;align-items:center;justify-content:space-between;gap:12px}
-header {padding:22px 0;border-bottom:1px solid var(--line)}
-.brand {font-weight:750;letter-spacing:-.04em;font-size:19px}
-small, footer, p {color:var(--muted)}
-header small {font-weight:600;color:var(--teal)}
-h1 {font-size:clamp(36px,5vw,54px);letter-spacing:-.055em;margin:32px 0 0;line-height:1.18}
-p {margin:8px 0 26px}
-.grid {display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:20px}
-section {min-width:0;background:white;border:1px solid var(--line);border-radius:16px;padding:22px}
-h2,label {font-size:18px;font-weight:715;letter-spacing:-.03em;margin:0}
-.hint {font-size:14px;margin:8px 0 15px}
-textarea {width:100%;min-height:184px;display:block;resize:vertical;padding:12px;border:1px solid #acbfc3;border-radius:9px;color:var(--ink);background:#f8fbfb;font:15px/1.65 ui-monospace,monospace}
-button {font:600 14px system-ui;color:var(--teal);cursor:pointer;border:none;padding:7px 0;background:transparent}
-button:hover {text-decoration:underline}
-button:disabled {color:#67808a;cursor:default;text-decoration:none}
-:focus-visible {outline:3px solid #12978d;outline-offset:3px}
-#analyze {width:100%;padding:13px;margin:14px 0 7px;border-radius:9px;background:var(--teal);color:#fff;font-size:16px}
-#analyze:hover {background:#005349;text-decoration:none}
-#status {font-size:14px;display:block;margin-top:8px;color:var(--muted)}
-#status.bad {color:#a73414}
-dl {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 20px}
-dt {font-size:13px;color:var(--muted)}
-dd {margin:3px 0 0;font-size:clamp(18px,2.1vw,26px);font-weight:680;letter-spacing:-.035em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.chart {position:relative;border-radius:11px;padding:15px 14px 12px;background:#0e303a;color:white}
-.legend {font-size:13px;justify-content:flex-start;gap:20px;flex-wrap:wrap}
-.legend span:before {content:"";display:inline-block;width:17px;margin-right:7px;border-top:3px solid #58e7bc;vertical-align:middle}
-.legend span:last-child:before {border-top:2px dashed #ffbe65}
-canvas {display:block;width:100%;height:224px;touch-action:pan-y}
-#point {text-align:center;color:#d8e9ed;font-size:13px;line-height:1.6;min-height:21px}
-footer {font-size:13px;margin-top:18px;align-items:baseline;flex-wrap:wrap}
-@media(max-width:830px){.grid{grid-template-columns:1fr}textarea{min-height:106px;height:106px}section{padding:18px}p{margin-bottom:18px}}
-@media(max-width:510px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}header small{font-size:12px}.brand{font-size:17px;gap:6px}h1{margin-top:22px}canvas{height:185px}}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 system-ui;background:#0c141d;color:#f1faff}
+  .wrap{margin:auto;width:92%;max-width:1140px}
+  .panel{padding:20px;min-width:0}
+  button{color:inherit;background:#18413e;padding:10px;border:none;border-radius:8px;cursor:pointer}
+  .lead{margin:32px 0}a{color:#48d9b1}
+</style>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="ui.js"></script>
+<style>
+  .grid{display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,1.9fr);gap:20px}
+  .group,.plot-key{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .panel label[for=data]{font:700 22px/1.3 Space,system-ui;letter-spacing:-.04em}
+  .hint{font-size:14px;margin:10px 0 15px}
+  textarea{width:100%;height:170px;display:block;resize:vertical;padding:12px;border:1px solid var(--border,#638382);border-radius:9px;color:var(--ink,#fff);background:var(--bg,#0a131e);font:15px/1.6 ui-monospace,monospace}
+  #analyze{width:100%;margin:14px 0 6px}
+  #example,#clear{color:var(--green,#54edce);font-weight:700;font-size:14px;min-height:40px}
+  #example:hover,#clear:hover{text-decoration:underline}
+  #status{font-size:14px;display:block;margin-top:10px;color:var(--muted,#b4c8de)}
+  #status.bad{color:var(--danger,#ff9a91)}
+  dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0}
+  dt{font-size:14px;color:var(--muted,#bad2e4)}
+  dd{margin:4px 0 0;font:700 clamp(18px,2.1vw,27px) Space,system-ui;letter-spacing:-.035em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .chart{position:relative;border-radius:11px;padding:15px;background:#09232b;color:white;border:1px solid #245159}
+  .plot-key{font-size:14px;justify-content:flex-start;gap:20px}
+  .plot-key span:before{content:"";display:inline-block;width:17px;margin-right:7px;border-top:3px solid #58e7bc;vertical-align:middle}
+  .plot-key label{color:#ffbe65;cursor:pointer;font-weight:400}
+  .plot-key input{accent-color:#ffbe65;vertical-align:middle;margin:0 5px 2px 0}
+  canvas{display:block;width:100%;height:234px;touch-action:pan-y}
+  #point{text-align:center;color:#d8e9ed;font-size:13px;line-height:1.6;min-height:21px}
+  @media(max-width:870px){.grid{grid-template-columns:1fr}textarea{height:115px}}
+  @media(max-width:510px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}canvas{height:185px}.chart{padding:10px}}
 </style>
 </head>
-<body>
-<main>
-<header>
-  <div class="brand"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#006959"/><path d="M4 19h7l3-10 6 18 4-13 2 5h6" fill="none" stroke="#95ffda" stroke-linejoin="round" stroke-width="2.7"/></svg>EmbeddedDevKit</div>
-  <small>Works offline</small>
-</header>
-<h1>Sensor Check</h1>
-<p>Plot readings from your Arduino or ESP32 Serial Monitor to spot spikes and drift.</p>
+<body data-page="SensorCheck">
+<header class="site"></header>
+<main class="wrap tool">
+<div class="lead"><a class="back" href="index.html#tools">← All tools</a><h1>Sensor Check</h1>
+<p>Plot readings from your Arduino or ESP32 Serial Monitor to spot spikes and drift.</p></div>
 <div class="grid">
-<section>
+<section class="panel">
   <label for="data">Sensor readings</label>
   <p class="hint" id="hint">Paste one sensor’s values separated by spaces, commas or new lines. Leave out timestamps and units. Use a decimal point.</p>
   <textarea id="data" spellcheck="false" aria-describedby="hint" placeholder="100, 200, 300"></textarea>
-  <button type="button" id="analyze">Analyze readings</button>
+  <button type="button" id="analyze" class="btn primary">Analyze readings</button>
   <div class="group"><button id="example">Load example</button><button id="clear">Clear</button></div>
   <output id="status" role="status"></output>
 </section>
-<section aria-label="Analysis">
-  <div class="group"><h2>Signal overview</h2><button id="download" disabled>Download CSV ↓</button></div>
+<section class="panel" aria-label="Analysis">
+  <div class="group"><h2>Signal overview</h2><button id="download" class="secondary" disabled>Download CSV ↓</button></div>
   <dl>
     <div><dt>Samples</dt><dd id="count">—</dd></div>
     <div><dt>Minimum</dt><dd id="low">—</dd></div>
@@ -71,14 +67,15 @@ footer {font-size:13px;margin-top:18px;align-items:baseline;flex-wrap:wrap}
     <div><dt>Maximum</dt><dd id="high">—</dd></div>
   </dl>
   <div class="chart">
-    <div class="legend"><span>Reading</span><span>Average</span></div>
+    <div class="plot-key"><span>Reading</span><label><input type="checkbox" id="average" checked> Average</label></div>
     <canvas id="plot" tabindex="0" aria-label="Readings in sample order. Use left and right arrows to inspect a sample."></canvas>
     <div id="point" aria-live="polite"></div>
   </div>
 </section>
 </div>
-<footer><span>Up to 10,000 samples or 200,000 characters. Values stay in your browser.</span><span>EmbeddedDevKit · MIT</span></footer>
+<p class="tip"><strong>Local processing</strong> &nbsp; Your readings stay in this browser. Analyze up to 10,000 samples or 200,000 characters at a time.</p>
 </main>
+<footer class="site-footer"></footer>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -166,7 +163,7 @@ function draw() {
   ctx.stroke();
   ctx.lineWidth = 1.5;
   ctx.setLineDash([6,5]);
-  line(xStart,y(mean),xEnd,y(mean),'#ffbe65');
+  if (byId('average').checked) line(xStart,y(mean),xEnd,y(mean),'#ffbe65');
   ctx.setLineDash([]);
   function dot(i,r) {
     ctx.beginPath(); ctx.arc(x(i),y(values[i]),r,0,Math.PI*2);ctx.fill();
@@ -184,6 +181,7 @@ function inspect(event) {
   selected = Math.round(Math.min(1,Math.max(0,fraction))*(values.length-1));
   draw();
 }
+byId('average').onchange = draw;
 plot.onpointerdown = inspect;
 plot.onpointermove = e => { if (e.pointerType === 'mouse') inspect(e); };
 plot.onkeydown = e => {

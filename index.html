@@ -1,1 +1,146 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EmbeddedDevKit</title><style>body{font:18px system-ui;max-width:760px;margin:40px auto;padding:20px;color:#172b42}a{display:block;padding:18px;margin:12px 0;background:#eef5ff;border-radius:12px}</style><h1>EmbeddedDevKit</h1><p>Free electronics tools for students and developers.</p><a href="SensorCheck.html">Sensor Check — plot sensor readings</a><a href="ESP32.html">ESP32 GPIO Explorer</a><a href="Resistor.html">Resistor Color Calculator</a><a href="https://github.com/nileshgaikwad6801o-ship-it/EmbeddedDevKit/tree/main/examples">Arduino examples</a><p>MIT licensed. No account or API required.</p></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EmbeddedDevKit — Open-source electronics tools</title>
+  <meta name="description" content="Explore classic ESP32 pins, decode resistor bands, plot serial readings and copy Arduino examples. Free tools that run in your browser.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
+  <script src="ui.js"></script>
+</head>
+<body data-page="home">
+<header class="site"></header>
+<main>
+  <section class="hero">
+    <div class="wrap intro">
+      <div class="copy">
+        <div class="kicker"><span></span> Open-source electronics toolkit</div>
+        <h1>Your embedded<br><em>workbench.</em></h1>
+        <p>Explore ESP32 pins, decode resistors and visualize sensor data directly in your browser.</p>
+        <div class="cta">
+          <a class="btn primary" href="#tools">Explore tools <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+          <a class="btn" href="Examples.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></svg>Arduino examples</a>
+        </div>
+      </div>
+      <img class="board" alt="Illustration of an ESP32 development board" src="assets/board.svg" width="660" height="444">
+    </div>
+  </section>
+  <section id="tools" class="wrap" aria-labelledby="tools-title">
+    <div class="row listing">
+      <h2 id="tools-title">Tools &amp; examples</h2>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="search" placeholder="Search tools…" aria-label="Search tools" aria-controls="cards" aria-keyshortcuts="/">
+        <kbd>/</kbd>
+      </label>
+    </div>
+    <div class="cards" id="cards">
+      <a href="ESP32.html" data-tags="board pinout digital boot strapping ADC ADC1 ADC2 touch DAC flash input output i2c spi wifi power">
+        <div class="art">
+          <svg viewBox="0 0 210 112" aria-hidden="true">
+            <defs>
+              <linearGradient id="chip" x2=".8" y2="1"><stop stop-color="#167263"/><stop offset="1" stop-color="#0a292b"/></linearGradient>
+              <path id="lead" d="M83 14v10m11-10v10m11-10v10m11-10v10m11-10v10"/>
+            </defs>
+            <g stroke-width="3.7" stroke="#51e7b2"><use href="#lead"/><use href="#lead" transform="rotate(90 105 56)"/><use href="#lead" transform="rotate(180 105 56)"/><use href="#lead" transform="rotate(270 105 56)"/></g>
+            <rect x="73" y="24" width="64" height="64" rx="9" fill="url(#chip)" stroke="#5deac1"/>
+            <rect x="82" y="33" width="46" height="46" rx="5" stroke="#56d5ab" stroke-opacity=".55"/>
+            <circle cx="88" cy="39" r="2" fill="#75ffbd" stroke="none"/>
+            <text x="105" y="61" text-anchor="middle" font-size="15" font-weight="700" font-family="monospace" stroke="none" fill="#abffe1">GPIO</text>
+          </svg>
+        </div>
+        <div class="cardcopy"><h3>ESP32 GPIO Explorer</h3><p>Check pin functions, ADC channels and wiring restrictions.</p></div>
+      </a>
+      <a href="Resistor.html" data-tags="resistance ohms Ω colour color code tolerance calculator 4 5 four five">
+        <div class="art">
+          <svg viewBox="0 0 210 112" aria-hidden="true">
+            <defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#633319" stop-opacity=".6"/><stop offset=".26" stop-color="#fff" stop-opacity=".34"/><stop offset=".47" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#301200" stop-opacity=".6"/></linearGradient></defs>
+            <g transform="translate(105 56) rotate(-18)" stroke="none" fill="#f5cf98">
+              <path d="M-94 0H94" stroke="#dac4b5" stroke-width="4"/>
+              <path id="case" d="M-51-10Q-51-21-41-21H-31Q-27-21-20-17H20Q27-21 31-21H41Q51-21 51-10V10Q51 21 41 21H31Q27 21 20 17H-20Q-27 21-31 21H-41Q-51 21-51 10Z"/>
+              <path fill="#ed5c18" d="M-40-21h9v42h-9z"/><path fill="#f76012" d="M-19-17h9v34h-9z"/>
+              <path fill="#71402e" d="M1-17h9v34H1z"/><path fill="#ce9122" d="M31-21h8v42h-8z"/>
+              <use href="#case" style="fill:url(#shade)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="cardcopy"><h3>Resistor Calculator</h3><p>Read four or five color bands to find resistance and tolerance.</p></div>
+      </a>
+      <a href="SensorCheck.html" data-tags="signal waveform analyzer serial monitor graph CSV sample chart readings plot statistics">
+        <div class="art">
+          <svg viewBox="0 0 210 112" aria-hidden="true">
+            <defs><linearGradient id="wave" x2="0" y2="1"><stop stop-color="#53a8ff" stop-opacity=".55"/><stop offset="1" stop-color="#53a8ff" stop-opacity="0"/></linearGradient></defs>
+            <path id="line" d="M7 69h16l8-12 10 19 14-45 15 51 10-21 12 4 14-45 14 57 9-23 9 9 14-19 14 24 12-12 9 10h16" stroke="#71bbff" stroke-width="3"/>
+            <path d="M7 69h16l8-12 10 19 14-45 15 51 10-21 12 4 14-45 14 57 9-23 9 9 14-19 14 24 12-12 9 10h16v34H7Z" fill="url(#wave)" stroke="none"/>
+            <path d="M106 18v83" stroke="#8cd1ff" stroke-dasharray="3 5" stroke-width="1"/>
+            <circle cx="106" cy="20" r="10" fill="#428af9" fill-opacity=".36" stroke="none"/><circle cx="106" cy="20" r="4" fill="#def4ff" stroke="#60baff"/>
+          </svg>
+        </div>
+        <div class="cardcopy"><h3>Sensor Check</h3><p>Plot your sensor readings, spot spikes and export a CSV.</p></div>
+      </a>
+      <a href="Examples.html" data-tags="Blink AnalogRead I2CScanner Wire LED sketch code C++ arduino esp32">
+        <div class="art">
+          <svg viewBox="0 0 210 112" aria-hidden="true">
+            <rect x="49" y="16" width="112" height="80" rx="9" fill="#211b39" stroke="#ae8bf5"/>
+            <path d="M50 35h110" stroke="#735aaf"/>
+            <g fill="#cba5ff" stroke="none"><circle cx="60" cy="26" r="2.5"/><circle cx="69" cy="26" r="2.5"/><circle cx="78" cy="26" r="2.5"/></g>
+            <path d="m89 53-14 12 14 12m32-24 14 12-14 12m-11-30-10 36" stroke-width="4.5" stroke="#d3bfff"/>
+          </svg>
+        </div>
+        <div class="cardcopy"><h3>Arduino Examples</h3><p>Copy ready-to-compile sketches for the classic ESP32.</p></div>
+      </a>
+    </div>
+    <div id="no-results" hidden>No matches. <button type="button">Show all tools</button></div>
+    <span id="matches" class="sr" role="status"></span>
+  </section>
+  <section id="guide" class="wrap guide">
+    <h2>Quick guide</h2>
+    <div>
+      <details><summary>Can I try the toolkit without a board?</summary>
+        <p>Yes. Open <a href="SensorCheck.html#data">Sensor Check</a> and find the spike in the sample data. Change 542 to 519 and select <b>Analyze readings</b>. The maximum drops to 528.</p>
+      </details>
+      <details><summary>Which ESP32 board is supported?</summary>
+        <p>The explorer covers the classic ESP32 chip. Pin numbers are logical GPIOs. Check your board’s schematic for physical pin positions and availability. S2, S3, C3 and other variants have different pin maps.</p>
+      </details>
+      <details><summary>Are my readings uploaded?</summary>
+        <p>Sensor Check processes the readings in your browser. You can save the results locally with <b>Download CSV</b>. The toolkit needs no sign-in or API key.</p>
+      </details>
+      <details><summary>How can I work offline?</summary>
+        <p>Open the <a href="https://github.com/nileshgaikwad6801o-ship-it/EmbeddedDevKit">GitHub repository</a>, choose <b>Code → Download ZIP</b>, extract the folder and open <code>index.html</code>. Keep the files together. Source links and reference sites need internet access.</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"></footer>
+<script>
+  const search = document.querySelector('#search');
+  const cards = [...document.querySelectorAll('#cards a')];
+  const empty = document.querySelector('#no-results');
+  function filter() {
+    const terms = search.value.trim().toLowerCase().split(/\s+/);
+    let matches = 0;
+    for (const card of cards) {
+      const content = (card.textContent + ' ' + card.dataset.tags).toLowerCase();
+      card.hidden = !terms.every(t => content.includes(t) || (/^gpio\d+$/.test(t) && card.getAttribute('href') === 'ESP32.html'));
+      if (!card.hidden) matches++;
+    }
+    empty.hidden = matches > 0;
+    document.querySelector('#matches').textContent = matches + ' results';
+  }
+  search.oninput = filter;
+  empty.querySelector('button').onclick = () => { search.value = ''; filter(); search.focus(); };
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && e.target !== search) {
+      e.preventDefault();
+      search.focus();
+    }
+    if (e.key === 'Enter' && e.target === search) {
+      const visible = cards.filter(c => !c.hidden);
+      if (visible.length === 1) visible[0].click();
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,1 +1,99 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ESP32 GPIO Explorer</title><style>body{font:17px system-ui;max-width:850px;margin:32px auto;padding:16px;color:#172b42}button,input{font:inherit;padding:10px;margin:4px}button{border:1px solid #789;border-radius:8px;background:#eef5ff}button:focus{outline:3px solid #357}section{padding:16px;background:#eef5ff;border-radius:12px}</style><a href="index.html">Toolkit home</a><h1>Classic ESP32 GPIO explorer</h1><p>Logical GPIO map, not physical header order. Not for S2/S3/C3. Check your exact board. Use 3.3 V logic; never apply 5 V directly.</p><label>Search GPIO or function <input id="q" placeholder="ADC1 or GPIO34"></label><div id="pins"></div><section id="info" aria-live="polite">Select a GPIO.</section><p>Typical Arduino generic ESP32 I2C: SDA 21, SCL 22; SPI: SCK 18, MISO 19, MOSI 23, SS 5 (strapping). Peripheral routing and board defaults vary. PWM requires an available output pin.</p><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html">Espressif GPIO reference</a><script src="core.js"></script><script>const q=document.querySelector('#q'),list=document.querySelector('#pins'),info=document.querySelector('#info');function draw(){list.replaceChildren();for(const p of EDK.pins){const label='GPIO'+p.n;if(!(label+' '+p.analog+' '+p.notes.join(' ')).toLowerCase().includes(q.value.trim().toLowerCase().replace(/gpio\s+/,'gpio')))continue;const b=document.createElement('button');b.textContent=label;b.onclick=()=>{info.textContent=label+' | '+p.analog+' | '+(p.output?'Output capable if available':'Do not use as output')+' | '+(p.notes.join('; ')||'Check board wiring');};list.append(b);}}q.oninput=()=>{info.textContent='Select a GPIO.';draw();};draw();</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32 GPIO Explorer · EmbeddedDevKit</title>
+  <meta name="description" content="Search the classic ESP32 by logical GPIO number or function. Check your board for physical pin positions. Other ESP32 variants, including S2, S3 and C3, have different pin maps.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="ui.js"></script>
+</head>
+<body data-page="ESP32">
+<header class="site"></header>
+<main class="wrap tool">
+  <div class="lead">
+    <a class="back" href="index.html#tools">← All tools</a>
+    <h1>ESP32 GPIO Explorer</h1>
+    <p>Search the classic ESP32 by logical GPIO number or function. Check your board for physical pin positions. Other ESP32 variants, including S2, S3 and C3, have different pin maps.</p>
+  </div>
+
+  <div class="split">
+    <section class="panel" aria-label="Pin search">
+      <label for="q">Search GPIO or function</label>
+      <input id="q" type="search" placeholder="Try GPIO34, ADC1 or touch" autocomplete="off">
+      <div class="chips" id="filters" aria-label="Filter pins">
+        <button>All</button><button>ADC1</button><button>ADC2</button><button>Touch</button><button>DAC</button><button>Input only</button>
+      </div>
+      <p id="pin-total" role="status"></p>
+      <div id="pins"></div>
+      <div class="legend pin-key"><span>Input only</span><span>Flash / PSRAM caution</span></div>
+    </section>
+    <section class="panel pin-info" aria-label="Pin details">
+      <div id="info" aria-live="polite"></div>
+      <hr>
+      <h3>Generic Arduino defaults</h3>
+      <p>I²C uses SDA 21 and SCL 22. SPI uses SCK 18, MISO 19, MOSI 23 and SS 5 (a strapping pin). Routing and defaults vary. PWM requires an available output pin.</p>
+      <a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html">Espressif GPIO reference ↗</a>
+    </section>
+  </div>
+  <p class="tip"><strong>Before wiring</strong> &nbsp; Use 3.3 V logic. Never apply 5 V directly to a GPIO. Check the schematic for your exact module.</p>
+</main>
+<footer class="site-footer"></footer>
+<script src="core.js"></script>
+<script>
+  const q = document.getElementById('q');
+  const list = document.getElementById('pins');
+  const info = document.getElementById('info');
+  const filters = [...document.querySelectorAll('#filters button')];
+  const defaults = {5:'SS SPI',18:'SCK SPI',19:'MISO SPI',21:'SDA I2C',22:'SCL I2C',23:'MOSI SPI'};
+  let active = 'All';
+  let selected = 34;
+  function describe(pin) {
+    if (!pin) {
+      info.textContent = 'No matching pins. Clear the search or choose a different filter.';
+      return;
+    }
+    selected = pin.n;
+    for (const button of list.children) button.setAttribute('aria-pressed', button.dataset.pin === String(selected));
+    const notes = pin.notes.map(note => note.replace('Input only; no internal pull resistors', 'No internal pull resistors'));
+    if (pin.n < 34 && pin.output) notes.unshift('Output capable if available');
+    if (notes.length === 1 && pin.output) notes.push('Check board wiring before use');
+    // All displayed values come from the bundled pin map, never the search field.
+    info.innerHTML = `<div class="label">Selected pin</div><h2>GPIO${pin.n}</h2>
+      <code>${pin.analog === '—' ? 'No ADC channel' : pin.analog}</code>${pin.n >= 34 ? " · Input only" : ""}
+      <ul>${notes.map(note => '<li>' + note + '</li>').join('')}</ul>`;
+  }
+  function draw() {
+    list.replaceChildren();
+    const term = q.value.trim().toLowerCase().replace(/gpio\s+/, 'gpio');
+    const matches = EDK.pins.filter(pin => {
+      const searchable = ['GPIO' + pin.n, pin.analog, ...pin.notes, defaults[pin.n] || ''].join(' ').toLowerCase();
+      const filter = active.startsWith('ADC') ? pin.analog.startsWith(active)
+        : active === 'All' || searchable.includes(active.toLowerCase());
+      const match = /^\d+$/.test(term) ? String(pin.n).startsWith(term) : searchable.includes(term);
+      return filter && match;
+    });
+    document.getElementById('pin-total').textContent = matches.length + ' of ' + EDK.pins.length + ' GPIOs';
+    for (const pin of matches) {
+      const button = document.createElement('button');
+      button.textContent = 'GPIO' + pin.n;
+      button.dataset.pin = pin.n;
+      button.dataset.flag = pin.n >= 34 ? 'input' : pin.notes.some(n => n.includes('flash')) ? 'reserved' : '';
+      button.onclick = () => {
+        describe(pin);
+        if (window.innerWidth <= 870 && info.getBoundingClientRect().bottom > window.innerHeight)
+          info.scrollIntoView({block:'center'});
+      };
+      list.append(button);
+    }
+    for (const f of filters) f.setAttribute('aria-pressed', f.textContent === active);
+    const exact = term.match(/^(?:gpio)?(\d+)$/);
+    describe(matches.find(p => p.n === (exact ? Number(exact[1]) : selected)) || matches[0]);
+  }
+  for (const f of filters) f.onclick = () => { active = f.textContent; q.value = ''; draw(); };
+  q.oninput = () => { active = 'All'; draw(); };
+  draw();
+</script>
+</body>
+</html>
